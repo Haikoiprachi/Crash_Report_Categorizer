@@ -1,0 +1,1 @@
+# Running crashcat needs only Python 3.10+ (standard library). Nothing to install.

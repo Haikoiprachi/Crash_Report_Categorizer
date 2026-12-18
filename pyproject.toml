@@ -1,0 +1,18 @@
+[project]
+name = "crashcat"
+version = "1.0.0"
+description = "Group crash reports into issues and track them week over week"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov", "scikit-learn"]
+
+[project.scripts]
+crashcat = "crashcat.cli:main"
+
+[tool.setuptools]
+packages = ["crashcat"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
