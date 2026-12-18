@@ -1,0 +1,5 @@
+file                added  dups invalid  new merged issues   statuses
+reports-week1.txt    5525    54      19   39      1     38   {'new': 38}
+reports-week2.txt    6275    71      19    3      0     41   {'ongoing': 37, 'quiet': 1, 'new': 3}
+reports-week3.txt    6272    52      19    1      0     42   {'ongoing': 38, 'quiet': 2, 'back': 1, 'new': 1}
+reports-week4.txt    6338    76      19    0      0     42   {'ongoing': 37, 'quiet': 5}

@@ -1,0 +1,76 @@
+Loaded 500 labelled reports, 37 issues
+
+1. APPROACH COMPARISON (all 500 labelled reports)
+approach                                             prec recall     F1      FMR     FSR clusters   (true issues: 37)
+A exception type only                               0.593  1.000  0.745  0.04030  0.0000       24
+B type + top app frame                              0.940  0.872  0.905  0.00326  0.1277       37
+C type + exact app frames (strict fingerprint)      1.000  0.862  0.926  0.00000  0.1384       44
+D TF-IDF char 3-5grams, cosine>=0.90                1.000  0.783  0.879  0.00000  0.2166      107
+D TF-IDF char 3-5grams, cosine>=0.80                0.980  0.938  0.959  0.00110  0.0618       71
+E frame-sequence ratio>=0.70 (single linkage)       1.000  0.978  0.989  0.00000  0.0222       40
+E frame-sequence ratio>=0.50 (single linkage)       0.947  1.000  0.973  0.00326  0.0003       35
+G hybrid (crashcat, online, in file order)          1.000  1.000  1.000  0.00000  0.0003       38
+FMR = false merge rate (different-issue pairs wrongly joined); FSR = false split rate.
+
+2. THRESHOLD TUNING: issue-disjoint dev/validation split, 5 seeds, grid of 80 settings
+   (dev = 50% of issues, validation = the other 50%: the validation issues are never seen when tuning)
+   seed 0: tuned on dev -> shared>=2 partial>=0.5 same-frames>=0.0 | validation F1 0.9996 precision 1.0000 (default settings: F1 0.9996)
+   seed 1: tuned on dev -> shared>=2 partial>=0.5 same-frames>=0.0 | validation F1 0.9998 precision 1.0000 (default settings: F1 0.9998)
+   seed 2: tuned on dev -> shared>=1 partial>=0.5 same-frames>=0.0 | validation F1 0.9971 precision 0.9943 (default settings: F1 1.0000)
+   seed 3: tuned on dev -> shared>=2 partial>=0.5 same-frames>=0.0 | validation F1 0.9969 precision 0.9938 (default settings: F1 1.0000)
+   seed 4: tuned on dev -> shared>=2 partial>=0.7 same-frames>=0.0 | validation F1 0.9995 precision 1.0000 (default settings: F1 0.9995)
+   validation F1 mean 0.9986 (min 0.9969); default-settings F1 mean 0.9998
+   chosen settings: [((2, 0.5, 0.0), 3), ((1, 0.5, 0.0), 1), ((2, 0.7, 0.0), 1)]
+   Note: tuning a report-level random split would be optimistic, because reports of the same issue
+   would sit on both sides; the issue-disjoint split above avoids that.
+
+   Sensitivity of F1 to each setting (others at default), full sample:
+   min_shared_frames        1: P=0.982 R=1.000 | 2: P=1.000 R=1.000 | 3: P=1.000 R=0.978 | 4: P=1.000 R=0.974
+   partial_similarity       0.5: P=0.965 R=1.000 | 0.7: P=0.996 R=1.000 | 0.8: P=0.996 R=1.000 | 0.9: P=1.000 R=1.000 | 1.0: P=1.000 R=1.000
+   same_frames_similarity   0.0: P=1.000 R=1.000 | 0.3: P=1.000 R=1.000 | 0.5: P=1.000 R=1.000 | 0.7: P=1.000 R=0.987
+
+3. KNOWN vs NEW ISSUES (5 seeds): 25% of issues are hidden from the history file
+   known-issue reports attached to their own issue : 998/1006 = 0.9920
+   new-issue reports kept apart from existing ones : 564/564 = 1.0000
+
+4. PER-ISSUE RESULTS (chosen configuration, all 500 reports)
+   issue     reports pieces largest piece  purity of its clusters
+   issue-01        5      1             5  1.000
+   issue-02       17      1            17  1.000
+   issue-04       14      1            14  1.000
+   issue-05        4      1             4  1.000
+   issue-06        3      1             3  1.000
+   issue-07        3      1             3  1.000
+   issue-08       14      1            14  1.000
+   issue-09       13      1            13  1.000
+   issue-10       10      1            10  1.000
+   issue-11       10      1            10  1.000
+   issue-12        8      1             8  1.000
+   issue-13        8      1             8  1.000
+   issue-14       22      1            22  1.000
+   issue-15        3      1             3  1.000
+   issue-17        5      1             5  1.000
+   issue-18       10      1            10  1.000
+   issue-19       12      1            12  1.000
+   issue-20       14      1            14  1.000
+   issue-21        1      1             1  1.000
+   issue-22        5      1             5  1.000
+   issue-23       15      1            15  1.000
+   issue-24       41      1            41  1.000
+   issue-25        5      1             5  1.000
+   issue-26        5      1             5  1.000
+   issue-27       68      1            68  1.000
+   issue-28       20      1            20  1.000
+   issue-29       49      1            49  1.000
+   issue-30       21      1            21  1.000
+   issue-31       43      1            43  1.000
+   issue-32        6      1             6  1.000
+   issue-33        5      1             5  1.000
+   issue-34       16      1            16  1.000
+   issue-35        6      1             6  1.000
+   issue-36        5      1             5  1.000
+   issue-37        3      2             2  1.000
+   issue-38        4      1             4  1.000
+   issue-39        7      1             7  1.000
+   False merges: none
+   False splits: {'issue-37': {'ISS-0008': 2, 'ISS-0036': 1}}
