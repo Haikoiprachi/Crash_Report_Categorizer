@@ -1,0 +1,4 @@
+# Tests, coverage and the benchmark's TF-IDF baseline
+pytest>=8
+pytest-cov
+scikit-learn
