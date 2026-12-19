@@ -14,5 +14,8 @@ crashcat = "crashcat.cli:main"
 [tool.setuptools]
 packages = ["crashcat"]
 
+[tool.setuptools.package-data]
+crashcat = ["static/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

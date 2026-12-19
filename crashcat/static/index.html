@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crash Report Categoriser</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#issues-heading">Skip to issues</a>
+
+  <header>
+    <h1>Crash Report Categoriser</h1>
+    <p>Import the weekly crash files in order. Similar crashes are grouped into issues and ranked by the users affected this week.</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="import-heading" class="card">
+      <h2 id="import-heading">Import weekly files</h2>
+      <form id="import-form">
+        <label for="files">Report files (.txt), imported in name order</label>
+        <input id="files" type="file" accept=".txt,text/plain" multiple required>
+        <div class="row">
+          <button type="submit">Import</button>
+          <button type="button" id="reset" class="secondary">Clear all data</button>
+        </div>
+      </form>
+      <p id="message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section aria-labelledby="files-heading" class="card" id="files-section" hidden>
+      <h2 id="files-heading">Imported files</h2>
+      <div class="table-wrap">
+        <table id="files-table">
+          <caption class="visually-hidden">What each imported file contributed</caption>
+          <thead>
+            <tr>
+              <th scope="col">File</th>
+              <th scope="col" class="num">Reports added</th>
+              <th scope="col" class="num">Duplicates</th>
+              <th scope="col" class="num">Invalid</th>
+              <th scope="col" class="num">New issues</th>
+              <th scope="col" class="num">Merged issues</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="issues-heading" class="card">
+      <div class="heading-row">
+        <h2 id="issues-heading" tabindex="-1">Issues</h2>
+        <div id="week-picker" hidden>
+          <label for="as-of">View as of</label>
+          <select id="as-of"></select>
+        </div>
+      </div>
+      <p id="issues-summary" class="muted"></p>
+      <div class="table-wrap">
+        <table id="issues-table" hidden>
+          <caption class="visually-hidden">Issues ranked by current user impact</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="num">Rank</th>
+              <th scope="col">Issue</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="num">Users now / total</th>
+              <th scope="col" class="num">Reports now / total</th>
+              <th scope="col">Releases</th>
+              <th scope="col">History</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="empty" class="muted">No data yet. Import your weekly files above.</p>
+    </section>
+
+    <section aria-labelledby="detail-heading" class="card" id="detail" hidden>
+      <div class="heading-row">
+        <h2 id="detail-heading" tabindex="-1">Issue</h2>
+        <button type="button" id="close-detail" class="secondary">Close</button>
+      </div>
+      <dl id="detail-facts"></dl>
+      <h3>Example stack trace</h3>
+      <pre id="detail-trace" tabindex="0" aria-label="Example stack trace"></pre>
+      <h3 id="reports-heading">Reports</h3>
+      <div class="table-wrap short">
+        <table id="reports-table">
+          <caption class="visually-hidden">Reports in this issue</caption>
+          <thead>
+            <tr>
+              <th scope="col">Report</th>
+              <th scope="col">Time</th>
+              <th scope="col">Release</th>
+              <th scope="col">User</th>
+              <th scope="col">Crashed</th>
+              <th scope="col">Device</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="reports-note" class="muted"></p>
+    </section>
+  </main>
+</body>
+</html>

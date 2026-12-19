@@ -251,3 +251,11 @@ def test_no_app_frames_still_groups_by_framework_frames():
     t = Tracker()
     t.ingest_text("w1", weekly(make_report("r_1", **fw), make_report("r_2", **fw), make_report("r_3", **NAN)))
     assert len(t.issues) == 2
+
+
+def test_status_in_a_past_file_ignores_later_files():
+    tracker = Tracker()
+    tracker.ingest_text("w1", weekly(make_report("r_1")), "h1")
+    tracker.ingest_text("w2", weekly(make_report("r_2", user="u_2")), "h2")
+    issue = next(iter(tracker.issues.values()))
+    assert [issue.status(n) for n in (0, 1)] == ["new", "ongoing"]

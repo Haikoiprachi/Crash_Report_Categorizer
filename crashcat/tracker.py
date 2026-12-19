@@ -41,9 +41,11 @@ class Tracker:
     # ---- ingestion -------------------------------------------------------
 
     def ingest_file(self, path: str | Path) -> FileSummary:
-        data = Path(path).read_bytes()
+        return self.ingest_bytes(Path(path).name, Path(path).read_bytes())
+
+    def ingest_bytes(self, name: str, data: bytes) -> FileSummary:
         text = data.decode("utf-8", errors="replace")
-        return self.ingest_text(Path(path).name, text, hashlib.sha256(data).hexdigest())
+        return self.ingest_text(name, text, hashlib.sha256(data).hexdigest())
 
     def ingest_text(self, name: str, text: str, digest: str | None = None) -> FileSummary:
         digest = digest or hashlib.sha256(text.encode("utf-8")).hexdigest()
@@ -117,12 +119,14 @@ class Tracker:
 
     # ---- queries ---------------------------------------------------------
 
-    def ranked(self) -> list[Issue]:
-        """All issues, most important first, as of the latest file."""
-        return sorted(self.issues.values(), key=lambda i: rank_key(i, self.current), reverse=True)
+    def ranked(self, as_of: int | None = None) -> list[Issue]:
+        """Issues known at file `as_of` (default: the latest), most important first."""
+        at = self.current if as_of is None else as_of
+        known = (i for i in self.issues.values() if i.first_file <= at)
+        return sorted(known, key=lambda i: rank_key(i, at), reverse=True)
 
-    def status(self, issue: Issue) -> str:
-        return issue.status(self.current)
+    def status(self, issue: Issue, as_of: int | None = None) -> str:
+        return issue.status(self.current if as_of is None else as_of)
 
 
 def make_title(signature: Signature) -> str:

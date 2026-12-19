@@ -30,6 +30,12 @@ python3 -m crashcat reset                     # clear state (run this before ano
 ```
 Re-reading a byte-identical file changes nothing. A file that cannot be opened is reported and skipped; a malformed report is counted as invalid and never stops the run. `./demo.sh` is a ready screen-recording walkthrough (weeks 1–2, one issue in detail, weeks 3–4).
 
+## Web interface (optional)
+```bash
+python3 -m crashcat serve            # then open http://127.0.0.1:8000
+```
+Pick the weekly files (they are imported in name order), then read the ranked table with status badges and a per-week history strip. Choose "View as of" to see any earlier week, and click an issue for its example stack trace and reports. It uses the same state file and the same backend as the CLI, needs no extra install, listens on localhost only by default, and works with keyboard and screen reader (labelled controls, table headers, live status messages, visible focus, light and dark themes).
+
 ## Tests and benchmarks (optional, need `pip install -r requirements-dev.txt`)
 ```bash
 python3 -m pytest --cov=crashcat --cov-report=term-missing   # 93 tests, 99% coverage; sample-data tests are skipped if data/ is empty
@@ -49,7 +55,7 @@ Saved outputs are in `benchmarks/results/`. Set `CRASHCAT_DATA=/path` if the dat
 Labelled sample: pairwise precision 1.000, recall 0.9997 (see DESIGN.md for why this is optimistic).
 
 ## Layout
-`crashcat/parsing.py` blocks → validated reports · `stack.py` exception chain and frame normalisation · `signature.py` bug-identifying features · `matching.py` issue matching with inverted indexes · `issues.py` issue statistics and status · `tracker.py` session state and ingestion · `ranking.py` importance · `storage.py` save/load · `cli.py`.
+`crashcat/parsing.py` blocks → validated reports · `stack.py` exception chain and frame normalisation · `signature.py` bug-identifying features · `matching.py` issue matching with inverted indexes · `issues.py` issue statistics and status · `tracker.py` session state and ingestion · `ranking.py` importance · `storage.py` save/load · `views.py` display-ready issue rows shared by both interfaces · `cli.py` · `web.py` + `static/` web interface.
 
 ## Environment, AI use, assumptions
 * **Operating system used:** Linux (Python 3.13). <!-- EDIT: confirm or replace with the OS you ran it on -->

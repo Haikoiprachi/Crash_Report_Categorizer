@@ -10,6 +10,8 @@ from .models import FileSummary
 from .ranking import impact
 from .storage import load_tracker, save_tracker
 from .tracker import Tracker
+from .views import ranked_rows
+from .web import Service, make_server
 
 DEFAULT_STATE = ".crashcat-state.json.gz"
 
@@ -36,6 +38,8 @@ def main(argv: list[str] | None = None) -> int:
         print_issues(tracker, args.top)
     elif args.command == "show":
         return show_issue(tracker, args.issue_id, args.traces)
+    elif args.command == "serve":
+        serve(tracker, state, args.host, args.port)
     return 0
 
 
@@ -51,8 +55,22 @@ def _parser() -> argparse.ArgumentParser:
     show = sub.add_parser("show", help="show one issue and all its reports")
     show.add_argument("issue_id")
     show.add_argument("--traces", action="store_true", help="print every stack trace")
+    serve = sub.add_parser("serve", help="open the web interface")
+    serve.add_argument("--host", default="127.0.0.1", help="address to listen on (default: %(default)s)")
+    serve.add_argument("--port", type=int, default=8000)
     sub.add_parser("reset", help="forget every file read so far")
     return parser
+
+
+def serve(tracker: Tracker, state: Path, host: str, port: int) -> None:
+    server = make_server(Service(tracker, state), host, port)
+    print(f"crashcat web interface: http://{host}:{port}/   (Ctrl+C to stop)")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nStopped.")
+    finally:
+        server.server_close()
 
 
 def print_summary(s: FileSummary) -> None:
@@ -67,19 +85,16 @@ def print_summary(s: FileSummary) -> None:
 
 
 def print_issues(tracker: Tracker, top: int) -> None:
-    ranked = tracker.ranked()
-    print(f"{len(ranked)} issues, most important first (users/reports: this file / all files)")
+    rows = ranked_rows(tracker)
+    print(f"{len(rows)} issues, most important first (users/reports: this file / all files)")
     print(f"{'#':>3} {'ID':8} {'status':8} {'users':>11} {'reports':>13} {'first seen':16} "
           f"{'last seen':16} releases  title")
-    for rank, issue in enumerate(ranked[:top], 1):
-        stats = issue.per_file.get(tracker.current)
-        week_users = len(stats.users) if stats else 0
-        week_reports = stats.reports if stats else 0
-        print(f"{rank:>3} {issue.id:8} {tracker.status(issue):8} "
-              f"{f'{week_users}/{len(issue.users)}':>11} "
-              f"{f'{week_reports}/{len(issue.reports)}':>13} "
-              f"{_fmt(issue.first_seen):16} {_fmt(issue.last_seen):16} "
-              f"{','.join(sorted(issue.releases))}  {issue.title[:80]}")
+    for row in rows[:top]:
+        print(f"{row.rank:>3} {row.id:8} {row.status:8} "
+              f"{f'{row.users_now}/{row.users_total}':>11} "
+              f"{f'{row.reports_now}/{row.reports_total}':>13} "
+              f"{_fmt(row.first_seen):16} {_fmt(row.last_seen):16} "
+              f"{','.join(row.releases)}  {row.title[:80]}")
 
 
 def show_issue(tracker: Tracker, issue_id: str, traces: bool) -> int:

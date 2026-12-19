@@ -1,5 +1,5 @@
-........................................................................ [ 77%]
-.....................                                                    [100%]
+........................................................................ [ 66%]
+.....................................                                    [100%]
 ================================ tests coverage ================================
 _______________ coverage: platform linux, python 3.13.18-final-0 _______________
 
@@ -7,8 +7,8 @@ Name                    Stmts   Miss  Cover
 -------------------------------------------
 crashcat/__init__.py        3      0   100%
 crashcat/__main__.py        3      3     0%
-crashcat/cli.py            84      2    98%
-crashcat/issues.py         66      0   100%
+crashcat/cli.py            96     11    89%
+crashcat/issues.py         81      0   100%
 crashcat/matching.py       69      1    99%
 crashcat/models.py         28      0   100%
 crashcat/parsing.py        63      0   100%
@@ -16,7 +16,9 @@ crashcat/ranking.py        12      0   100%
 crashcat/signature.py      32      1    97%
 crashcat/stack.py          67      0   100%
 crashcat/storage.py        54      0   100%
-crashcat/tracker.py       101      0   100%
+crashcat/tracker.py       104      0   100%
+crashcat/views.py          34      0   100%
+crashcat/web.py           131      1    99%
 -------------------------------------------
-TOTAL                     582      7    99%
-93 passed in 7.58s
+TOTAL                     777     17    98%
+109 passed in 16.71s

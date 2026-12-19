@@ -18,7 +18,7 @@ from .models import FileSummary, Report
 from .signature import build_signature
 from .tracker import Tracker
 
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
 
 
 def save_tracker(tracker: Tracker, path: str | Path) -> None:
@@ -71,6 +71,9 @@ def _issue_to_dict(issue: Issue) -> dict:
                 "reports": s.reports,
                 "users": sorted(s.users),
                 "crashed_users": sorted(s.crashed_users),
+                "releases": sorted(s.releases),
+                "first_seen": s.first_seen.isoformat(),
+                "last_seen": s.last_seen.isoformat(),
             }
             for i, s in issue.per_file.items()
         },
@@ -90,6 +93,11 @@ def _issue_from_dict(data: dict, app_prefix: str) -> Issue:
         issue.remember(build_signature(report.trace, app_prefix))
     for index, stats in data["per_file"].items():
         issue.per_file[int(index)] = FileStats(
-            stats["reports"], set(stats["users"]), set(stats["crashed_users"])
+            stats["reports"],
+            set(stats["users"]),
+            set(stats["crashed_users"]),
+            set(stats["releases"]),
+            datetime.fromisoformat(stats["first_seen"]),
+            datetime.fromisoformat(stats["last_seen"]),
         )
     return issue
